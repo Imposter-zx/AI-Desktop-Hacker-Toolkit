@@ -1,0 +1,19 @@
+[package]
+name = "ai-desktop-hacker-toolkit"
+version = "1.0.0"
+description = "AI Desktop Hacker Toolkit"
+authors = ["AI HACKER"]
+edition = "2021"
+rust-version = "1.60"
+
+[build-dependencies]
+tauri-build = "1.5"
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+tauri = { version = "1.5", features = ["shell-sidecar", "dialog-all", "fs-all"] }
+
+[features]
+default = [ "custom-protocol" ]
+custom-protocol = [ "tauri/custom-protocol" ]

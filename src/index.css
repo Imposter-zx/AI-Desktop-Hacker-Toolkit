@@ -1,0 +1,319 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+/* ─── CSS Variables ───────────────────────────────────────────── */
+:root {
+  --accent: #00ff9f;
+  --accent-dim: #00cc7f;
+  --accent-glow: rgba(0, 255, 159, 0.35);
+  --bg-base: #060a12;
+  --bg-panel: #0d1424;
+  --bg-card: #111827;
+  --bg-hover: #162033;
+  --border: rgba(0, 255, 159, 0.12);
+  --border-hover: rgba(0, 255, 159, 0.35);
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #475569;
+  --critical: #ff3860;
+  --high: #ff6b2b;
+  --medium: #ffc107;
+  --low: #38d9a9;
+  --info: #74c0fc;
+}
+
+/* ─── Base ────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Scrollbar ───────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: rgba(0, 255, 159, 0.25); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ─── Selection ──────────────────────────────────────────────── */
+::selection { background: rgba(0, 255, 159, 0.25); color: #fff; }
+
+/* ─── Utilities ──────────────────────────────────────────────── */
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+
+.glow-text {
+  color: var(--accent);
+  text-shadow: 0 0 20px var(--accent-glow), 0 0 40px rgba(0,255,159,0.15);
+}
+.glow-border { border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow), inset 0 0 10px rgba(0,255,159,0.05); }
+.glow-box    { box-shadow: 0 0 20px var(--accent-glow), 0 0 40px rgba(0,255,159,0.1); }
+
+/* ─── Panel / Card ───────────────────────────────────────────── */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.6);
+}
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  border-color: var(--border-hover);
+  box-shadow: 0 0 12px rgba(0,255,159,0.12);
+}
+
+/* ─── Buttons ────────────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #00ff9f20, #00ff9f10);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #00ff9f30, #00ff9f15);
+  box-shadow: 0 0 20px var(--accent-glow), 0 0 40px rgba(0,255,159,0.15);
+  transform: translateY(-1px);
+}
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--border-hover); color: var(--text-primary); background: var(--bg-hover); }
+
+.btn-danger {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px;
+  background: rgba(255,56,96,0.1);
+  border: 1px solid var(--critical);
+  border-radius: 8px;
+  color: var(--critical);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-danger:hover { background: rgba(255,56,96,0.2); box-shadow: 0 0 20px rgba(255,56,96,0.3); }
+
+/* ─── Inputs ────────────────────────────────────────────────── */
+.input {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,255,159,0.1); }
+.input::placeholder { color: var(--text-muted); }
+
+/* ─── Severity Badges ─────────────────────────────────────────── */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em; text-transform: uppercase; }
+.badge-critical { background: rgba(255,56,96,0.2);   color: var(--critical); border: 1px solid rgba(255,56,96,0.3); }
+.badge-high     { background: rgba(255,107,43,0.2);  color: var(--high);     border: 1px solid rgba(255,107,43,0.3); }
+.badge-medium   { background: rgba(255,193,7,0.2);   color: var(--medium);   border: 1px solid rgba(255,193,7,0.3); }
+.badge-low      { background: rgba(56,217,169,0.2);  color: var(--low);      border: 1px solid rgba(56,217,169,0.3); }
+.badge-info     { background: rgba(116,192,252,0.2); color: var(--info);     border: 1px solid rgba(116,192,252,0.3); }
+
+/* ─── Terminal Log ───────────────────────────────────────────── */
+.log-panel {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  background: #00000080;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-y: auto;
+}
+.log-INFO    { color: var(--text-secondary); }
+.log-SUCCESS { color: var(--accent); }
+.log-WARN    { color: var(--medium); }
+.log-ERROR   { color: var(--critical); }
+.log-DEBUG   { color: var(--info); }
+
+/* ─── Scan Animation ─────────────────────────────────────────── */
+@keyframes scanSweep {
+  0%   { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(600px); opacity: 0; }
+}
+@keyframes pulseRing {
+  0%   { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes blink     { 50% { opacity: 0; } }
+@keyframes fadeInUp  { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+@keyframes glowPulse {
+  0%,100% { box-shadow: 0 0 5px var(--accent-glow); }
+  50%     { box-shadow: 0 0 25px var(--accent-glow), 0 0 50px rgba(0,255,159,0.2); }
+}
+
+.animate-spin-slow  { animation: spin-slow 4s linear infinite; }
+.animate-blink      { animation: blink 1s step-end infinite; }
+.animate-fade-in-up { animation: fadeInUp 0.4s ease-out both; }
+.animate-glow-pulse { animation: glowPulse 2s ease-in-out infinite; }
+.animate-pulse-ring { animation: pulseRing 1.5s ease-out infinite; }
+
+/* ─── Progress Bar ───────────────────────────────────────────── */
+.progress-track {
+  height: 4px;
+  background: var(--bg-hover);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #74c0fc);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* ─── Grid Background ────────────────────────────────────────── */
+.bg-grid {
+  background-image: linear-gradient(rgba(0,255,159,0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0,255,159,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ─── Tab ────────────────────────────────────────────────────── */
+.tab { padding: 8px 16px; font-size: 13px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent; color: var(--text-muted); transition: all 0.2s; white-space: nowrap; }
+.tab:hover   { color: var(--text-primary); }
+.tab.active  { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ─── Sidebar Nav Item ───────────────────────────────────────── */
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px; font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  user-select: none;
+}
+.nav-item:hover   { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active  { background: rgba(0,255,159,0.08); color: var(--accent); border: 1px solid rgba(0,255,159,0.15); }
+.nav-item.active .nav-icon { filter: drop-shadow(0 0 6px var(--accent-glow)); }
+
+/* ─── Stats card ─────────────────────────────────────────────── */
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.2s;
+}
+.stat-card:hover { border-color: var(--border-hover); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+.stat-number { font-size: 32px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+
+/* ─── Tooltip ────────────────────────────────────────────────── */
+.tooltip {
+  position: absolute; z-index: 50;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+/* ─── Graph container ────────────────────────────────────────── */
+.graph-container { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #04070f; }
+
+/* ─── Screenshot card ────────────────────────────────────────── */
+.screenshot-card {
+  border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.screenshot-card:hover { border-color: var(--accent); transform: scale(1.02); }
+.screenshot-card img  { width: 100%; height: 140px; object-fit: cover; display: block; }
+
+/* ─── Payload row ────────────────────────────────────────────── */
+.payload-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  transition: background 0.15s;
+}
+.payload-row:hover { background: var(--bg-hover); }
+.payload-code { color: var(--accent); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 12px; }
+
+/* ─── Attack hint card ───────────────────────────────────────── */
+.attack-card {
+  background: linear-gradient(135deg, rgba(255,107,43,0.05), rgba(255,56,96,0.05));
+  border: 1px solid rgba(255,107,43,0.2);
+  border-radius: 10px;
+  padding: 16px;
+  transition: all 0.2s;
+}
+.attack-card:hover { border-color: rgba(255,107,43,0.4); box-shadow: 0 0 16px rgba(255,107,43,0.15); }
+
+/* ─── Scan target input ──────────────────────────────────────── */
+.target-input-wrap {
+  display: flex;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.target-input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,255,159,0.1); }
+.target-input { flex:1; padding: 12px 16px; background: transparent; border: none; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 15px; outline: none; }
+.target-input::placeholder { color: var(--text-muted); }
+
+/* ─── Phase badge ────────────────────────────────────────────── */
+.phase-badge { display:flex; align-items:center; gap:8px; padding: 6px 12px; border-radius:6px; font-size:12px; font-weight:600; font-family:'JetBrains Mono',monospace; }
+.phase-done    { background: rgba(0,255,159,0.1); color: var(--accent); border: 1px solid rgba(0,255,159,0.25); }
+.phase-active  { background: rgba(116,192,252,0.1); color: var(--info); border: 1px solid rgba(116,192,252,0.25); animation: glowPulse 1.5s ease infinite; }
+.phase-waiting { background: rgba(255,255,255,0.03); color: var(--text-muted); border: 1px solid var(--border); }
+
+/* ─── Graph tooltip ─────────────────────────────────────────── */
+.graph-tooltip {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text-primary);
+  pointer-events: none;
+}
