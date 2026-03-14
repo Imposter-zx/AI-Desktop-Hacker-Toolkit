@@ -1,135 +1,127 @@
 import { useState } from 'react'
-import { Search, Globe, Hash, Database, Link as LinkIcon, AlertTriangle } from 'lucide-react'
-
-const TABS = ['Domain & DNS', 'Subdomains', 'Emails & Breaches', 'Graph Visualization']
+import { Search, Globe, Share2, Shield, Fingerprint, Dna } from 'lucide-react'
+import { scanOSINT } from '../lib/api'
+import { toast } from 'react-hot-toast'
 
 export default function OsintModule() {
   const [target, setTarget] = useState('')
-  const [activeTab, setActiveTab] = useState(0)
-  const [searching, setSearching] = useState(false)
-  const [hasResults, setHasResults] = useState(false)
+  const [results, setResults] = useState<any>(null)
+  const [loading, setLoading] = useState(false)
 
-  const handleSearch = () => {
+  const handleScan = async () => {
     if (!target) return
-    setSearching(true)
-    setTimeout(() => {
-      setSearching(false)
-      setHasResults(true)
-    }, 2000)
+    setLoading(true)
+    try {
+      const data = await scanOSINT(target)
+      if (data.error) {
+        toast.error(data.error)
+      } else {
+        setResults(data.info || data.results) // Support both formats
+        toast.success('OSINT Intelligence Collected')
+      }
+    } catch (err: any) {
+      toast.error('OSINT failed: ' + err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto h-full flex flex-col">
-      <div className="panel p-5 animate-fade-in-up mb-6 flex-shrink-0">
-        <h2 className="text-lg font-bold font-mono glow-text mb-4">OSINT Intelligence Gathering</h2>
+    <div className="p-6 max-w-6xl mx-auto space-y-6 flex flex-col h-full">
+      
+      {/* Header Panel */}
+      <div className="panel p-6 animate-fade-in-up flex-shrink-0">
+        <div className="flex items-center gap-4 mb-2">
+          <Fingerprint size={24} style={{ color: 'var(--accent)' }} />
+          <h2 className="text-xl font-bold font-mono glow-text">OSINT Intelligence Gathering</h2>
+        </div>
+        <p className="text-sm opacity-70 mb-6 font-mono text-blue-500/80">Querying DNS, WHOIS, and public registrars for target data.</p>
         
-        <div className="flex gap-3">
+        <div className="flex gap-4">
           <div className="target-input-wrap flex-1">
             <div className="flex items-center pl-4 opacity-50"><Search size={18} /></div>
             <input
               type="text"
-              placeholder="Enter Domain, Email, Username, or IP Address..."
+              placeholder="Domain (e.g. example.com)"
               value={target}
               onChange={e => setTarget(e.target.value)}
               className="target-input"
-              disabled={searching}
+              disabled={loading}
+              onKeyDown={e => e.key === 'Enter' && handleScan()}
             />
           </div>
-          <button onClick={handleSearch} disabled={searching} className="btn-primary w-32 justify-center">
-            {searching ? <Hash className="animate-spin" size={16} /> : 'Search'}
+          <button onClick={handleScan} disabled={loading} className="btn-primary w-40 justify-center">
+            {loading ? <Dna className="animate-spin" size={18} /> : 'SEARCH INTEL'}
           </button>
         </div>
       </div>
 
-      <div className="flex-1 panel flex flex-col overflow-hidden animate-fade-in-up" style={{ animationDelay: '100ms' }}>
-        <div className="flex border-b" style={{ borderColor: 'var(--border)' }}>
-          {TABS.map((t, idx) => (
-            <button
-              key={t}
-              onClick={() => setActiveTab(idx)}
-              className={`tab flex-1 py-4 text-center ${activeTab === idx ? 'active' : ''}`}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6 bg-[#04070f] flex flex-col">
-          {!hasResults && !searching && (
-            <div className="flex-1 flex flex-col items-center justify-center opacity-40">
-              <Search size={48} className="mb-4" />
-              <p>Enter a target to launch OSINT analysis</p>
-            </div>
-          )}
-
-          {searching && (
-            <div className="flex-1 flex flex-col items-center justify-center">
-              <div className="relative mb-6">
-                <Globe size={48} style={{ color: 'var(--accent)' }} />
-                <div className="absolute inset-0 rounded-full animate-pulse-ring" style={{ border: '2px solid var(--accent)' }} />
-              </div>
-              <p className="font-mono text-sm glow-text animate-pulse">Querying public databases and registrars...</p>
-            </div>
-          )}
-
-          {hasResults && !searching && activeTab === 0 && (
-            <div className="space-y-6 animate-fade-in-up">
-              <div>
-                <h3 className="text-sm font-bold font-mono mb-3 flex items-center gap-2" style={{ color: 'var(--accent)' }}><Database size={16}/> DNS Records</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="card p-4">
-                    <span className="badge badge-info mb-2">A Record</span>
-                    <div className="font-mono text-sm">104.21.43.12 (Cloudflare)</div>
-                  </div>
-                  <div className="card p-4">
-                    <span className="badge badge-info mb-2">MX Record</span>
-                    <div className="font-mono text-sm">mail.google.com (Priority 10)</div>
-                  </div>
-                </div>
+      <div className="flex-1 overflow-y-auto min-h-0">
+        {results ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in-up">
+            
+            {/* WHOIS Data */}
+            <div className="panel p-5 space-y-4">
+              <h3 className="text-sm font-bold font-mono flex items-center gap-2 text-blue-400 border-b border-blue-400/20 pb-2">
+                <Shield size={16}/> WHOIS Record
+              </h3>
+              <div className="space-y-3 font-mono text-[11px]">
+                 <div className="flex justify-between border-b border-white/5 pb-1">
+                   <span className="opacity-50">Registrar</span>
+                   <span className="text-right pl-4">{results.whois?.registrar || 'Unknown'}</span>
+                 </div>
+                 <div className="flex justify-between border-b border-white/5 pb-1">
+                   <span className="opacity-50">Created</span>
+                   <span>{results.whois?.creation_date || 'N/A'}</span>
+                 </div>
+                 <div className="flex justify-between border-b border-white/5 pb-1">
+                   <span className="opacity-50">Expires</span>
+                   <span>{results.whois?.expiration_date || 'N/A'}</span>
+                 </div>
+                 <div className="flex flex-col gap-1">
+                   <span className="opacity-50">Admin Emails</span>
+                   <div className="pl-2 opacity-80">
+                      {Array.isArray(results.whois?.emails) 
+                        ? results.whois.emails.join(', ') 
+                        : results.whois?.emails || 'Private'}
+                   </div>
+                 </div>
               </div>
             </div>
-          )}
 
-          {hasResults && !searching && activeTab === 1 && (
-            <div className="card max-w-2xl mx-auto w-full overflow-hidden animate-fade-in-up">
-              <table className="w-full text-left text-sm font-mono">
-                <thead>
-                  <tr style={{ background: 'var(--bg-hover)', borderBottom: '1px solid var(--border)' }}>
-                    <th className="p-3">Subdomain</th><th className="p-3">IP Address</th><th className="p-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
-                  <tr><td className="p-3">www.example.com</td><td className="p-3">104.21.23.1</td><td className="p-3 text-emerald-400">200 OK</td></tr>
-                  <tr><td className="p-3">api.example.com</td><td className="p-3">104.21.23.2</td><td className="p-3 text-red-400">403 Forbidden</td></tr>
-                  <tr><td className="p-3">admin.example.com</td><td className="p-3">104.21.23.3</td><td className="p-3 text-amber-400">401 Auth</td></tr>
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {hasResults && !searching && activeTab === 2 && (
-            <div className="grid md:grid-cols-2 gap-4 animate-fade-in-up">
-              <div className="card p-5 border-l-4 border-l-[#ff3860]">
-                <div className="flex items-center gap-2 mb-3">
-                  <AlertTriangle size={16} style={{ color: 'var(--critical)' }}/>
-                  <span className="font-bold text-sm">Breach Data Found</span>
-                </div>
-                <p className="text-sm opacity-80 mb-2">Target email found in 2 public database breaches.</p>
-                <div className="flex gap-2"><span className="badge badge-critical">LinkedIn (2012)</span><span className="badge badge-critical">Canva (2019)</span></div>
+            {/* DNS Records */}
+            <div className="panel p-5 space-y-4">
+              <h3 className="text-sm font-bold font-mono flex items-center gap-2 text-purple-400 border-b border-purple-400/20 pb-2">
+                <Share2 size={16}/> DNS Mapping
+              </h3>
+              <div className="space-y-4 font-mono text-[11px]">
+                 {results.dns && Object.entries(results.dns).map(([rtype, list]: [string, any]) => (
+                   <div key={rtype}>
+                      <div className="text-xs font-bold mb-1 opacity-70">{rtype} Records</div>
+                      <div className="pl-3 border-l border-white/10 space-y-1">
+                        {list && list.length > 0 ? (
+                          list.map((r: string, i: number) => (
+                            <div key={i} className="opacity-90 break-all">{r}</div>
+                          ))
+                        ) : (
+                          <div className="opacity-20 italic">No records found</div>
+                        )}
+                      </div>
+                   </div>
+                 ))}
+                 {!results.dns && <div className="opacity-20 italic">No DNS data available</div>}
               </div>
             </div>
-          )}
 
-          {hasResults && !searching && activeTab === 3 && (
-            <div className="flex-1 graph-container flex items-center justify-center min-h-[400px]">
-              <div className="text-center opacity-50">
-                <LinkIcon size={32} className="mx-auto mb-3" />
-                <p className="font-mono text-sm">Graph Visualization requires `react-force-graph-2d` mounting.</p>
-                <p className="text-xs mt-1">Simulated view active.</p>
-              </div>
+          </div>
+        ) : (
+          !loading && (
+            <div className="h-full flex flex-col items-center justify-center opacity-20 border-2 border-dashed border-white/10 rounded-xl">
+               <Fingerprint size={64} className="mb-4" />
+               <p className="font-mono text-sm uppercase tracking-widest text-center px-4">Enter a target domain to begin intelligence collection</p>
             </div>
-          )}
-        </div>
+          )
+        )}
       </div>
     </div>
   )

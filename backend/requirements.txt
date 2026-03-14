@@ -10,3 +10,4 @@ reportlab
 Jinja2
 aiosqlite
 slowapi
+sqlalchemy

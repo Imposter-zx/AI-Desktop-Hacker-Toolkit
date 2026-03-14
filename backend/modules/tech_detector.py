@@ -1,6 +1,7 @@
 import re
 import httpx
 from typing import Dict, Any
+from .base_module import BaseScanner
 
 TECH_SIGS = [
     {"name": "WordPress", "regex": r"wp-content|wp-includes", "header": "", "type": "CMS"},
@@ -14,32 +15,42 @@ TECH_SIGS = [
     {"name": "Cloudflare", "regex": r"", "header": "server", "value": "cloudflare", "type": "CDN"},
 ]
 
-async def detect_technologies(url: str) -> Dict[str, Any]:
-    detected = []
-    try:
-        async with httpx.AsyncClient(verify=False, timeout=10.0) as client:
-            resp = await client.get(url, follow_redirects=True)
-            body = resp.text
-            headers = {k.lower(): v.lower() for k, v in resp.headers.items()}
-            
-            for sig in TECH_SIGS:
-                match = False
+class TechScanner(BaseScanner):
+    async def run(self) -> Dict[str, Any]:
+        self.add_log("INFO", f"Starting technology fingerprinting for {self.target}")
+        detected = []
+        try:
+            async with httpx.AsyncClient(verify=False, timeout=10.0) as client:
+                resp = await client.get(self.target, follow_redirects=True)
+                body = resp.text
+                headers = {k.lower(): v.lower() for k, v in resp.headers.items()}
                 
-                # Check HTML body
-                if sig["regex"] and re.search(sig["regex"], body, re.I):
-                    match = True
-                
-                # Check headers
-                if sig["header"] and sig["header"] in headers:
-                    if "value" in sig and sig["value"].lower() in headers[sig["header"]]:
-                        match = True
-                    elif "value" not in sig:
-                        match = True
-                        
-                if match and sig not in detected:
-                    detected.append(sig)
+                for sig in TECH_SIGS:
+                    match = False
                     
-    except Exception as e:
-        return {"error": str(e), "detected": []}
-        
-    return {"url": url, "detected": detected}
+                    # Check HTML body
+                    if sig["regex"] and re.search(sig["regex"], body, re.I):
+                        match = True
+                    
+                    # Check headers
+                    if sig["header"] and sig["header"] in headers:
+                        if "value" in sig and sig["value"].lower() in headers[sig["header"]]:
+                            match = True
+                        elif "value" not in sig:
+                            match = True
+                            
+                    if match and sig not in detected:
+                        detected.append(sig)
+                
+                self.results = detected
+                self.add_log("SUCCESS", f"Tech detection completed. Identified {len(detected)} technologies.")
+                        
+        except Exception as e:
+            self.add_log("ERROR", f"Tech detection failed: {str(e)}")
+            return {"error": str(e), "detected": []}
+            
+        return {"url": self.target, "detected": detected}
+
+async def detect_technologies(url: str) -> Dict[str, Any]:
+    scanner = TechScanner(url)
+    return await scanner.run()

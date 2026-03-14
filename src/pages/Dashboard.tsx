@@ -1,29 +1,41 @@
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Globe, Search, Radar, Bug, Flame, AlertTriangle, CheckCircle, Clock, TrendingUp } from 'lucide-react'
-
-const STATS = [
-  { label: 'Total Scans',    value: '24',  sub: '+3 this week', icon: Globe,         color: 'var(--accent)' },
-  { label: 'Vulns Found',    value: '147', sub: '12 critical',  icon: AlertTriangle, color: 'var(--critical)' },
-  { label: 'OSINT Targets',  value: '8',   sub: '2 active',     icon: Search,        color: 'var(--info)' },
-  { label: 'Reports Made',   value: '11',  sub: 'This session', icon: Bug,           color: 'var(--medium)' },
-]
-
-const RECENT_SCANS = [
-  { target: 'testphp.vulnweb.com', type: 'Full Scan',    vulns: 18, severity: 'critical', time: '2h ago',   status: 'done' },
-  { target: 'example.com',         type: 'Header Scan',  vulns: 4,  severity: 'medium',   time: '4h ago',   status: 'done' },
-  { target: 'scanme.nmap.org',     type: 'Port Scan',    vulns: 3,  severity: 'low',      time: '1d ago',   status: 'done' },
-  { target: 'bing.com',            type: 'OSINT',        vulns: 0,  severity: 'info',     time: '2d ago',   status: 'done' },
-]
-
-const QUICK_ACTIONS = [
-  { label: 'Web Scanner',  icon: Globe,  to: '/scanner',  hint: 'Analyze headers, SSL, ports' },
-  { label: 'OSINT Lookup', icon: Search, to: '/osint',    hint: 'DNS, WHOIS, subdomains' },
-  { label: 'Recon Engine', icon: Radar,  to: '/recon',    hint: 'Full one-click recon' },
-  { label: 'Payloads',     icon: Flame,  to: '/payloads', hint: 'XSS, SQLi, LFI lists' },
-]
+import { getStats } from '../lib/api'
 
 export default function Dashboard() {
   const nav = useNavigate()
+  const [stats, setStats] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    getStats().then(data => {
+      setStats(data)
+      setLoading(false)
+    })
+  }, [])
+
+  if (loading || !stats) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <Radar className="animate-spin opacity-20" size={64} />
+      </div>
+    )
+  }
+
+  const GRID_STATS = [
+    { label: 'Total Scans',    value: stats.total_scans,     sub: 'Lifetime',     icon: Globe,         color: 'var(--accent)' },
+    { label: 'Vulns Found',    value: stats.total_findings,  sub: `${stats.critical_findings} critical`,  icon: AlertTriangle, color: 'var(--critical)' },
+    { label: 'Network Assets', value: stats.total_targets,   sub: 'Discovered',   icon: Search,        color: 'var(--info)' },
+    { label: 'Active Intel',   value: 'v1.2',                sub: 'System Status',icon: Bug,           color: 'var(--medium)' },
+  ]
+
+  const QUICK_ACTIONS = [
+    { label: 'Web Scanner',  icon: Globe,  to: '/scanner',  hint: 'Analyze headers, SSL, ports' },
+    { label: 'OSINT Lookup', icon: Search, to: '/osint',    hint: 'DNS, WHOIS, subdomains' },
+    { label: 'Recon Engine', icon: Radar,  to: '/recon',    hint: 'Full one-click recon' },
+    { label: 'Payloads',     icon: Flame,  to: '/payloads', hint: 'XSS, SQLi, LFI lists' },
+  ]
 
   return (
     <div className="p-6 space-y-6 max-w-6xl mx-auto">
@@ -38,7 +50,7 @@ export default function Dashboard() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {STATS.map((s, i) => {
+        {GRID_STATS.map((s, i) => {
           const Icon = s.icon
           return (
             <div key={s.label} className="stat-card animate-fade-in-up" style={{ animationDelay: `${i * 60}ms` }}>
@@ -88,9 +100,9 @@ export default function Dashboard() {
 
         {/* Recent Scans */}
         <div className="panel p-5 lg:col-span-2">
-          <h2 className="text-sm font-bold font-mono mb-4" style={{ color: 'var(--accent)' }}>// Recent Scans</h2>
+          <h2 className="text-sm font-bold font-mono mb-4" style={{ color: 'var(--accent)' }}>// Recent Activity</h2>
           <div className="space-y-2">
-            {RECENT_SCANS.map((s, i) => (
+            {stats.recent_scans.map((s: any, i: number) => (
               <div
                 key={i}
                 className="flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors animate-fade-in-up"
@@ -102,17 +114,17 @@ export default function Dashboard() {
                   <div className="font-mono text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}>
                     {s.target}
                   </div>
-                  <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{s.type}</div>
+                  <div className="text-xs text-uppercase" style={{ color: 'var(--text-muted)' }}>{s.type} — {s.status}</div>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  {s.vulns > 0 && <span className={`badge badge-${s.severity}`}>{s.vulns} vulns</span>}
                   <div className="flex items-center gap-1" style={{ color: 'var(--text-muted)' }}>
                     <Clock size={11} />
-                    <span className="text-xs">{s.time}</span>
+                    <span className="text-xs">{new Date(s.time).toLocaleTimeString()}</span>
                   </div>
                 </div>
               </div>
             ))}
+            {stats.recent_scans.length === 0 && <div className="text-xs opacity-30 text-center py-8 font-mono">No recent activity detected.</div>}
           </div>
         </div>
       </div>

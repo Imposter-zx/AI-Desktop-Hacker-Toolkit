@@ -1,48 +1,59 @@
 import asyncio
 import socket
 from typing import Dict, Any, List
+from .base_module import BaseScanner
 
-# Basic top ports list
-TOP_PORTS = {
-    21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 
-    53: "DNS", 80: "HTTP", 443: "HTTPS", 445: "SMB",
-    3306: "MySQL", 3389: "RDP", 5432: "PostgreSQL",
-    8080: "HTTP-Proxy"
+COMMON_PORTS = {
+    21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS",
+    80: "HTTP", 110: "POP3", 111: "RPCBind", 135: "MSRPC",
+    139: "NetBIOS", 143: "IMAP", 443: "HTTPS", 445: "Microsoft-DS",
+    993: "IMAPS", 995: "POP3S", 1723: "PPTP", 3306: "MySQL",
+    3389: "RDP", 5432: "PostgreSQL", 5900: "VNC", 8080: "HTTP-Proxy",
+    8443: "HTTPS-Alt"
 }
 
-async def scan_port(ip: str, port: int, timeout: float = 1.0):
-    try:
-        # async connect
-        conn = asyncio.open_connection(ip, port)
-        reader, writer = await asyncio.wait_for(conn, timeout=timeout)
-        writer.close()
-        await writer.wait_closed()
-        return port, True
-    except (asyncio.TimeoutError, ConnectionRefusedError, socket.gaierror, OSError):
-        return port, False
-
-async def scan_target(target: str, ports: List[int] = list(TOP_PORTS.keys())) -> Dict[str, Any]:
-    open_ports = []
+class PortScanner(BaseScanner):
+    """
+    High-speed Asynchronous Port Scanner.
+    Identifies open ports and services on the target hostname/IP.
+    """
     
-    # Resolve target
-    try:
-        ip = socket.gethostbyname(target)
-    except socket.gaierror:
-        return {"error": "Failed to resolve hostname", "target": target}
-
-    # Run scanning concurrently
-    tasks = [scan_port(ip, port) for port in ports]
-    results = await asyncio.gather(*tasks)
-    
-    for port, is_open in results:
-        if is_open:
-            open_ports.append({
-                "port": port,
-                "service": TOP_PORTS.get(port, "Unknown")
-            })
+    async def run(self) -> Dict[str, Any]:
+        self.add_log("INFO", f"Starting port scan for {self.target}")
+        
+        # hostname extraction
+        hostname = self.target.replace("https://", "").replace("http://", "").split("/")[0]
+        
+        tasks = [self.check_port(hostname, port, service) for port, service in COMMON_PORTS.items()]
+        
+        try:
+            results = await asyncio.gather(*tasks)
+            self.results = [r for r in results if r is not None]
             
-    return {
-        "target": target,
-        "ip": ip,
-        "open_ports": open_ports
-    }
+            self.add_log("SUCCESS", f"Port scan completed. Found {len(self.results)} open ports.")
+        except Exception as e:
+            self.add_log("ERROR", f"Port scan failed: {e}")
+            return {"error": str(e), "results": []}
+
+        return {"hostname": hostname, "results": self.results}
+
+    async def check_port(self, hostname: str, port: int, service: str) -> Dict[str, Any]:
+        try:
+            # Use asyncio.open_connection for async socket check
+            conn = asyncio.open_connection(hostname, port)
+            _reader, writer = await asyncio.wait_for(conn, timeout=2.0)
+            writer.close()
+            await writer.wait_closed()
+            return {
+                "port": port,
+                "service": service,
+                "status": "open"
+            }
+        except Exception:
+            pass
+        return None
+
+# Backward compatibility
+async def scan_ports(target: str) -> Dict[str, Any]:
+    scanner = PortScanner(target)
+    return await scanner.run()
